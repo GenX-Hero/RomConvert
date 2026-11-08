@@ -57,7 +57,7 @@ rm -rf /tmp/mame-tools_*.deb /tmp/mame-extracted
 
 # 3. Build and install maxcso
 cd /tmp
-git clone [https://github.com/unknownbrackets/maxcso.git](https://github.com/unknownbrackets/maxcso.git)
+git clone https://github.com/unknownbrackets/maxcso.git
 cd maxcso
 make LDFLAGS="-luv -lpthread" && sudo make install
 cd /tmp && rm -rf /tmp/maxcso
