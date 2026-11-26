@@ -339,7 +339,7 @@ TEMPOR_DIR = "./TEMPORARY/"
 REDUMP_DIR = "./REDUMP/"
 STORED_DIR = "./ARCHIVE/"
 REJECT_DIR = "./REJECTED/"
-HIDDEN_DIR = ".multidisco"
+HIDDEN_DIR = ".multidisc"
 Quick_TIME = False
 
 def RC_Oper_Config_Load(cfg_path: str = CONFIG_FILE) -> Tuple[bool, str]:
@@ -356,7 +356,7 @@ def RC_Oper_Config_Load(cfg_path: str = CONFIG_FILE) -> Tuple[bool, str]:
                 "REDUMP_DIR": "./REDUMP/",
                 "STORED_DIR": "./ARCHIVE/",
                 "REJECT_DIR": "./REJECTED/",
-                "HIDDEN_DIR": ".multidisco",
+                "HIDDEN_DIR": ".multidisc",
                 "Quick_TIME": "false"
             }
             with open(cfg_path, "w") as configfile:
@@ -375,7 +375,7 @@ def RC_Oper_Config_Load(cfg_path: str = CONFIG_FILE) -> Tuple[bool, str]:
         REDUMP_DIR = config.get("Settings", "REDUMP_DIR", fallback="./REDUMP/").strip("\"'")
         STORED_DIR = config.get("Settings", "STORED_DIR", fallback="./ARCHIVE/").strip("\"'")
         REJECT_DIR = config.get("Settings", "REJECT_DIR", fallback="./REJECTED/").strip("\"'")
-        HIDDEN_DIR = config.get("Settings", "HIDDEN_DIR", fallback=".multidisco").strip("\"'")
+        HIDDEN_DIR = config.get("Settings", "HIDDEN_DIR", fallback=".multidisc").strip("\"'")
         Quick_TIME = config.getboolean("Settings", "Quick_TIME", fallback=False)
 
         for d_path in [SOURCE_DIR, TARGET_DIR, TEMPOR_DIR, REDUMP_DIR, REJECT_DIR, STORED_DIR]:
