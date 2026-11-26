@@ -339,7 +339,7 @@ TEMPOR_DIR = "./TEMPORARY/"
 REDUMP_DIR = "./REDUMP/"
 STORED_DIR = "./ARCHIVE/"
 REJECT_DIR = "./REJECTED/"
-HIDDEN_DIR = ".multidisc"
+HIDDEN_DIR = ".multidisco"
 Quick_TIME = False
 
 def RC_Oper_Config_Load(cfg_path: str = CONFIG_FILE) -> Tuple[bool, str]:
@@ -356,7 +356,7 @@ def RC_Oper_Config_Load(cfg_path: str = CONFIG_FILE) -> Tuple[bool, str]:
                 "REDUMP_DIR": "./REDUMP/",
                 "STORED_DIR": "./ARCHIVE/",
                 "REJECT_DIR": "./REJECTED/",
-                "HIDDEN_DIR": ".multidisc",
+                "HIDDEN_DIR": ".multidisco",
                 "Quick_TIME": "false"
             }
             with open(cfg_path, "w") as configfile:
@@ -745,14 +745,15 @@ class MainDashboard(Horizontal):
                         set_stat = f"{disc_num}/{total_discs}"
                     elif match_disc.group(3):
                         disc_num = int(match_disc.group(3))
-                        base_name = re.sub(r'\(Disc\s+\d+\).*', '', game_name).strip()
-                        cursor.execute("SELECT COUNT(DISTINCT game_name) FROM dat_entries WHERE game_name LIKE ? AND game_name LIKE '%(Disc %'", (f"{base_name}%",))
-                        res_total = cursor.fetchone()
-                        total_discs = res_total[0] if res_total and res_total[0] > 0 else 1
+                        base_name = re.sub(r'\(Disc\s+\d+\).*', '', game_name, flags=re.IGNORECASE).strip()
+                        base_key = re.sub(r'\s*\(Disc\s+[^)]+\)', '', game_name, flags=re.IGNORECASE).strip()
+                        cursor.execute("SELECT DISTINCT game_name FROM dat_entries WHERE game_name LIKE ? AND game_name LIKE '%(Disc %'", (f"{base_name}%",))
+                        candidates = [r[0] for r in cursor.fetchall() if re.sub(r'\s*\(Disc\s+[^)]+\)', '', r[0], flags=re.IGNORECASE).strip() == base_key]
+                        total_discs = len(candidates) if len(candidates) > 0 else 1
                         set_stat = f"{disc_num}/{total_discs}"
 
                     if total_discs and disc_num:
-                        base_key = re.sub(r'\(Disc\s+.*\)', '', game_name).strip()
+                        base_key = re.sub(r'\s*\(Disc\s+[^)]+\)', '', game_name, flags=re.IGNORECASE).strip()
                         if base_key not in detected_sets:
                             detected_sets[base_key] = set()
                         detected_sets[base_key].add(disc_num)
@@ -780,10 +781,11 @@ class MainDashboard(Horizontal):
             game_name = row[2]
             match_disc = re.search(r'\(Disc\s+(\d+)\s+of\s+(\d+)\)|\(Disc\s+(\d+)\)', game_name, re.IGNORECASE)
             if match_disc:
-                base_key = re.sub(r'\(Disc\s+.*\)', '', game_name).strip()
-                cursor.execute("SELECT COUNT(DISTINCT game_name) FROM dat_entries WHERE game_name LIKE ? AND game_name LIKE '%(Disc %'", (f"{base_key}%",))
-                res_total = cursor.fetchone()
-                expected_total = res_total[0] if res_total and res_total[0] > 0 else 1
+                base_name = re.sub(r'\(Disc\s+\d+\).*', '', game_name, flags=re.IGNORECASE).strip()
+                base_key = re.sub(r'\s*\(Disc\s+[^)]+\)', '', game_name, flags=re.IGNORECASE).strip()
+                cursor.execute("SELECT DISTINCT game_name FROM dat_entries WHERE game_name LIKE ? AND game_name LIKE '%(Disc %'", (f"{base_name}%",))
+                candidates = [r[0] for r in cursor.fetchall() if re.sub(r'\s*\(Disc\s+[^)]+\)', '', r[0], flags=re.IGNORECASE).strip() == base_key]
+                expected_total = len(candidates) if len(candidates) > 0 else 1
                 found_discs = detected_sets.get(base_key, set())
                 
                 missing_discs = sorted(list(set(range(1, expected_total + 1)) - found_discs))
@@ -819,12 +821,13 @@ class MainDashboard(Horizontal):
                 if match_d.group(1) and match_d.group(2):
                     display_set = f"{match_d.group(1)}/{match_d.group(2)}"
                 elif match_d.group(3):
-                    base_k = re.sub(r'\(Disc\s+\d+\).*', '', row[2]).strip()
+                    base_k = re.sub(r'\(Disc\s+\d+\).*', '', row[2], flags=re.IGNORECASE).strip()
+                    base_exact = re.sub(r'\s*\(Disc\s+[^)]+\)', '', row[2], flags=re.IGNORECASE).strip()
                     conn_t = sqlite3.connect(DB_NAME)
                     cur_t = conn_t.cursor()
-                    cur_t.execute("SELECT COUNT(DISTINCT game_name) FROM dat_entries WHERE game_name LIKE ? AND game_name LIKE '%(Disc %'", (f"{base_k}%",))
-                    r_tot = cur_t.fetchone()
-                    tot_d = r_tot[0] if r_tot and r_tot[0] > 0 else 1
+                    cur_t.execute("SELECT DISTINCT game_name FROM dat_entries WHERE game_name LIKE ? AND game_name LIKE '%(Disc %'", (f"{base_k}%",))
+                    candidates = [r[0] for r in cur_t.fetchall() if re.sub(r'\s*\(Disc\s+[^)]+\)', '', r[0], flags=re.IGNORECASE).strip() == base_exact]
+                    tot_d = len(candidates) if len(candidates) > 0 else 1
                     conn_t.close()
                     display_set = f"{match_d.group(3)}/{tot_d}"
             else:
